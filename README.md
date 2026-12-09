@@ -1,11 +1,11 @@
 <!-- Header -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,55:0b3d2c,100:00e59b&height=190&section=header&text=Sachin%20Pandhare&fontSize=50&fontColor=e6edf3&fontAlignY=36&desc=low-latency%20%C2%B7%20high-throughput%20trading%20systems&descSize=17&descAlignY=58&descColor=9be9c8" alt="Sachin Pandhare — low-latency, high-throughput trading systems" width="100%">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,55:0b3d2c,100:00e59b&height=190&section=header&text=Sachin%20Pandhare&fontSize=50&fontColor=e6edf3&fontAlignY=36&desc=nanosecond-budget%20systems%20%C2%B7%20measured%20%26%20formally%20proven&descSize=17&descAlignY=58&descColor=9be9c8" alt="Sachin Pandhare — nanosecond-budget systems, measured and formally proven" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/breakbadsp">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=17&duration=2600&pause=900&color=00E59B&center=true&vCenter=true&width=720&lines=matching+engines+%C2%B7+order+books+%C2%B7+FIFO+price-time;SPSC+rings%2C+pinned+cores%2C+zero+hot-path+allocation;Viewstamped+Replication+for+crash-safe+exchanges;C%2B%2B26+by+day%2C+Rust+by+choice" alt="matching engines · order books · SPSC rings · Viewstamped Replication · C++ and Rust">
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=2600&pause=900&color=00E59B&center=true&vCenter=true&width=760&lines=low-latency+trading+infra+%C2%B7+io_uring+%C2%B7+FIFO+order+books+%C2%B7+FIX;provable+correctness+%C2%B7+Lean+%C2%B7+TLA%2B+%C2%B7+VSR+%C2%B7+fault+simulation;Linux+observability+%C2%B7+%2Fproc+telemetry+%C2%B7+time-travel+replay;GPU+%26+AI+inference+infra+%C2%B7+C%2B%2B26+%C2%B7+Rust+%C2%B7+CUDA" alt="low-latency trading infra · provable correctness · Linux observability · GPU and AI inference infra">
   </a>
 </p>
 
@@ -16,40 +16,98 @@
 
 ### `$ whoami`
 
-I build trading infrastructure where the budget is counted in **nanoseconds**: order books, matching engines, gateways, and the queues and allocators underneath them. Professionally a C++ engineer, increasingly writing **Rust**. I like designs you can measure, so most of my repos ship with a benchmark, a profiler run, or a fault simulator next to the code.
+**I engineer systems where every nanosecond is measured and every invariant is proven — spanning low-latency trading infrastructure, Linux observability, and GPU/AI inference.**
+
+Senior C++ engineer on a sell-side OMS core, writing **C++26**, **Rust**, and **CUDA**. Every flagship repo ships with reproducible benchmarks alongside a formal proof, model check, or deterministic fault simulator.
+
+| Pillar | Focus |
+|:--|:--|
+| **01 · Trading Infrastructure** | FIFO matching engines, `io_uring` gateways, L2 market data feeds, and native FIX tooling |
+| **02 · Provable Correctness** | Lean proofs, TLA+ model checking, Viewstamped Replication, mutation-checked fault simulation, and fuzzing |
+| **03 · Linux Observability** | Low-overhead `/proc` thread telemetry, severity-ranked assessments, and time-travel replay |
+| **04 · GPU & AI Inference** | CUDA kernels, roofline modeling, KV cache, FlashAttention, PagedAttention, and distributed serving |
 
 <p align="center">
-  <img src="assets/numbers.svg" alt="2.39M ops/s over loopback TCP (p99 47 µs); ~73 ns per command; 3.75M ops/s with 8 clients; triangulator collector at 4.08% of a core for 1,000 threads" width="100%">
+  <img src="assets/numbers.svg" alt="2.39M ops/s over loopback TCP (p99 47 µs, 3.75M ops/s with 8 clients); ~73 ns per command; triangulator collector at 4.08% of a core for 1,000 threads (dashboard p95 0.89 ms); Lean and TLA+ formal verification replayed on C++26 and Rust with mutation-checked fault simulation" width="100%">
 </p>
 
 <p align="center">
-  <img src="assets/pipeline.svg" alt="Order path: clients → gateway (epoll/io_uring) → SPSC rings → pinned matching engines → libvsr replication" width="100%">
+  <img src="assets/pipeline.svg" alt="Order path: clients → io_uring gateway → SPSC rings → pinned matching engines (Lean + TLA+ verified) → libvsr replication" width="100%">
 </p>
 
 ---
 
-### ⚡ Exchanges & trading infrastructure
+### ⚡ Flagship systems
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
 <h3><a href="https://github.com/breakbadsp/modern_exchng_cpp">modern_exchng_cpp</a></h3>
-`C++26` `epoll` `io_uring` `SPSC` `contracts`
+`C++26` `io_uring` `SPSC` `Lean` `TLA+` `contracts`
 
-A complete exchange: limit order book with price-time (FIFO) matching, a busy-polling gateway with **epoll and io_uring** backends, one **pinned engine thread per core** fed by SPSC rings, and a load generator. Fixed-capacity pools, no heap allocation on the hot path. Replicated across a cluster with libvsr, plus a browser **fault-tolerance game** to crash replicas and watch it survive.
+A complete exchange: FIFO limit order book, busy-polling **`io_uring`** gateway, one **pinned engine thread per core** fed by SPSC rings, fixed-capacity zero-alloc pools, a **Level 2 market data feed**, and libvsr cluster replication.
 
-**2.39M ops/s** · p99 **47 µs** end-to-end over TCP ([docs](https://github.com/breakbadsp/modern_exchng_cpp/blob/master/docs/performance.md))
+**USP:** **Lean proofs + TLA+ models** replayed directly against the C++26 implementation, C++26 `-fcontracts` kept active in `-O3` builds, plus a browser **7-replica fault-tolerance game**. **2.39M ops/s** · p99 **47 µs** over TCP ([docs](https://github.com/breakbadsp/modern_exchng_cpp/blob/master/docs/performance.md)).
 
 </td>
 <td width="50%" valign="top">
 
 <h3><a href="https://github.com/breakbadsp/libvsr">libvsr</a></h3>
-`C++23` `consensus` `deterministic simulation`
+`C++23` `consensus` `TLA+` `fault simulation` `libFuzzer`
 
-A generic **Viewstamped Replication** library inspired by TigerBeetle. Keeps a deterministic state machine identical across machines and survives crashes and power loss. The app supplies three functions (execute, snapshot, restore); libvsr replicates opaque bytes.
+A generic **Viewstamped Replication** library inspired by TigerBeetle. Keeps a deterministic state machine identical across machines and survives crashes and power loss. Apps supply three hooks (execute, snapshot, restore); libvsr replicates opaque bytes.
 
-Verified by a **seeded simulator** that runs the production replica code over a fake network, disk and clock, injecting loss, delay, reordering and storage faults.
+**USP:** **Mutation-checked deterministic simulator** (packet loss, reordering, torn writes, clock skew), a **TLA+ view-change spec**, Clang decoder fuzzing, and a pluggable host-app simulation interface.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<h3><a href="https://github.com/breakbadsp/triangulator">triangulator</a></h3>
+`C++23` `TypeScript` `/proc` `UDP` `SQLite`
+
+See what **every thread** of your Linux processes is doing, live or recorded: CPU demand, wait channels, memory, I/O, and sockets. A **multi-target** C++ `/proc` sampler streams UDP to a C++ collector storing SQLite day files with **severity-ranked assessments** and **time-travel replay**.
+
+**USP:** Rewriting the collector from Python to C++ cut CPU from **32.2% → 4.08%** of a core at 1,000 threads and dashboard p95 from **78.8 ms → 0.89 ms**; ~160k thread records/s sampler benchmark lab, partial-tick packet-loss recovery, and EL8/EL9 releases.
+
+</td>
+<td width="50%" valign="top">
+
+<h3><a href="https://github.com/breakbadsp/FIXTester">FIXTester</a></h3>
+`Rust` `egui` `FIX 4.2–4.4` `SQLite` `TLA+`
+
+Native Linux desktop FIX initiator and acceptor over TCP: up to 8 concurrent sessions, multileg orders (`35=AB`), per-rule acceptor auto-ack/reject/partial/full-fill automation, and searchable 7-day history with bounded WAL/storage quotas.
+
+**USP:** Single self-contained binary with zero external server or database required, **TLA+-verified** send durability and session recovery, wire-fuzzed decoders, and verified down to **AlmaLinux 8 (glibc 2.28)**.
+
+</td>
+</tr>
+</table>
+
+### 🚀 GPU / AI inference, tooling & engineering craft
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<h3><a href="https://github.com/breakbadsp/SystemsInfra">SystemsInfra</a></h3>
+`CUDA` `C++` `Rust` `AI inference` `HFT`
+
+Public 13-week GPU-first engineering roadmap and lab workspace bridging **trading/HFT infrastructure**, **AI inference infrastructure** (CUDA kernels, roofline modeling, KV cache, FlashAttention, PagedAttention, NCCL), and the shared OS/hardware core.
+
+**USP:** Applies the same evidence discipline from trading systems—reproducible workloads, invariants first, and fault-mode testing on every lab.
+
+</td>
+<td width="50%" valign="top">
+
+<h3><a href="https://github.com/breakbadsp/ai-assets">ai-assets</a></h3>
+`TypeScript` `C++ skills` `perf skills` `KaizenFlow`
+
+Curated AI coding guidance and reusable playbooks: 16 modular `cpp-*` coding standard skills, step-by-step `perf-*` optimization skills, formal-verification skills, the **KaizenFlow** review workflow, and the `samwise` codebase gardener.
+
+**USP:** Codifies systems-engineering rigor (data layout, false sharing, profiling, TLA+) into repeatable agent workflows.
 
 </td>
 </tr>
@@ -57,17 +115,21 @@ Verified by a **seeded simulator** that runs the production replica code over a 
 <td width="50%" valign="top">
 
 <h3><a href="https://github.com/breakbadsp/spx">spx</a></h3>
-`Rust` `cargo workspace`
+`Rust` `cargo workspace` `FIFO matching`
 
-A low-latency stock exchange in Rust: separate crates for the **matching engine**, order server, message types and a concurrency lib. Price-time matching with a per-symbol order book.
+A low-latency stock exchange in Rust split into separate crates for the **matching engine**, order server, wire message types, and concurrency primitives, with per-symbol price-time order books.
+
+**USP:** Modular Rust workspace pairing memory-safe ownership with strict price-time matching semantics.
 
 </td>
 <td width="50%" valign="top">
 
 <h3><a href="https://github.com/breakbadsp/MktDataAggregator">MktDataAggregator</a></h3>
-`C++` `mmap` `k-way merge`
+`C++` `mmap` `k-way merge` `100+ GB`
 
-Merges ~10,000 per-symbol market-data files (100+ GB) into one time-ordered tape for backtesting. **K-way merge** over memory-mapped, chunked readers, built to stay under OS file-handle limits.
+Merges ~10,000 per-symbol market-data files (100+ GB) into one time-ordered tape for backtesting using a chunked, memory-mapped **k-way merge** under OS file-handle limits.
+
+**USP:** Deterministic symbol tie-breaking on equal timestamps with tunable max-open-files, buffer sizes, and worker threads.
 
 </td>
 </tr>
@@ -77,37 +139,22 @@ Merges ~10,000 per-symbol market-data files (100+ GB) into one time-ordered tape
 
 | Project | What it is | Under the hood |
 |:--|:--|:--|
-| **[sp](https://github.com/breakbadsp/sp)** | The STL, rebuilt from scratch in modern C++ | lock-free MPSC queue, spinlock, latch, object & memory pools, open-addressing hash set, `shared_ptr` |
+| **[sp](https://github.com/breakbadsp/sp)** | Zero-dependency C++26 STL reimplementation | lock-free MPSC queue, spinlock, latch, bounded channel, object & memory pools, linear-probing hash set, `shared_ptr` |
 | **[spmalloc](https://github.com/breakbadsp/spmalloc)** | A `malloc`/`free`/`realloc` of my own | `sbrk` heap, block splitting & coalescing, `LD_PRELOAD`-able `.so` |
-| **[1brc](https://github.com/breakbadsp/1brc)** | One Billion Row Challenge in C++ | `mmap` zero-copy input, core-pinned threads, per-thread FNV-1a open-addressing maps |
-| **[rust_mpsc_queue](https://github.com/breakbadsp/rust_mpsc_queue)** · **[rust_mpmc_queue](https://github.com/breakbadsp/rust_mpmc_queue)** | Channels in Rust, built to study MPSC vs MPMC contention | `Arc<Mutex>` + `Condvar`, receiver-side batching |
-| **[ping_pong_server](https://github.com/breakbadsp/ping_pong_server)** | Minimal Rust TCP round-trip server | `std::net`, buffered I/O |
-
-### 🔭 Observability
-
-<table>
-<tr>
-<td valign="top">
-
-<h3><a href="https://github.com/breakbadsp/triangulator">triangulator</a></h3>
-`C++23` `TypeScript` `/proc` `UDP` `SQLite`
-
-See what **every thread** of a Linux process is doing, live or recorded: CPU demand, scheduler wait channels, memory, I/O and sockets. A C++ sampler reads `/proc` and streams UDP to a collector that stores SQLite day files and serves a dashboard with **time-travel replay**. Rewriting the collector from Python to C++ cut it from **32.2% → 4.08%** of a core at 1,000 threads, and dashboard p95 from **78.8 ms → 0.89 ms**.
-
-</td>
-</tr>
-</table>
+| **[1brc](https://github.com/breakbadsp/1brc)** | One Billion Row Challenge in C++23 | `mmap` zero-copy input, core-pinned threads, per-thread FNV-1a open-addressing maps |
+| **[rust_mpsc_queue](https://github.com/breakbadsp/rust_mpsc_queue)** · **[rust_mpmc_queue](https://github.com/breakbadsp/rust_mpmc_queue)** | Channels in Rust studying MPSC vs MPMC contention | `Arc<Mutex>` + `Condvar`, receiver-side batching |
+| **[ping_pong_server](https://github.com/breakbadsp/ping_pong_server)** | Minimal Rust TCP round-trip harness | `std::net`, buffered I/O |
 
 ---
 
 ### 🛠️ Toolbox
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=cpp,rust,c,linux,cmake,python,ts,git&theme=dark&perline=9" alt="C++, Rust, C, Linux, CMake, Python, TypeScript, Git">
+  <img src="https://skillicons.dev/icons?i=cpp,rust,c,linux,cmake,sqlite,python,ts,git&theme=dark&perline=9" alt="C++, Rust, C, Linux, CMake, SQLite, Python, TypeScript, Git">
 </p>
 
 <p align="center">
-  <code>lock-free queues</code> · <code>cache-line layout</code> · <code>CPU pinning</code> · <code>epoll / io_uring</code> · <code>mmap</code> · <code>custom allocators</code> · <code>perf</code> · <code>ASan</code> · <code>UBSan</code> · <code>deterministic simulation</code>
+  <code>io_uring</code> · <code>TLA+</code> · <code>Lean</code> · <code>CUDA</code> · <code>SQLite</code> · <code>egui</code> · <code>lock-free queues</code> · <code>cache-line layout</code> · <code>CPU pinning</code> · <code>mmap</code> · <code>custom allocators</code> · <code>perf / Nsight</code> · <code>ASan / UBSan</code> · <code>fuzzing</code> · <code>deterministic simulation</code>
 </p>
 
 ### 📈 Activity
